@@ -5,10 +5,10 @@ const { asyncHandler, AppError } = require('../middleware/errorHandler');
 // Get all users
 const getAllUsers = asyncHandler(async (req, res) => {
   const tenantId = req.tenantId;
-  const { 
-    page = 1, 
-    limit = 20, 
-    search = '', 
+  const {
+    page = 1,
+    limit = 20,
+    search = '',
     role,
     isActive,
     sortBy = 'created_at',
@@ -256,10 +256,10 @@ const createUser = asyncHandler(async (req, res) => {
                         medical_conditions, allergies, is_active)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [tenantId, email, passwordHash, firstName, lastName, phone,
-     dateOfBirth || null, gender || null, address || null, city || null, 
-     state || null, zipCode || null, country || null,
-     emergencyContactName || null, emergencyContactPhone || null,
-     medicalConditions || null, allergies || null, true]
+      dateOfBirth || null, gender || null, address || null, city || null,
+      state || null, zipCode || null, country || null,
+      emergencyContactName || null, emergencyContactPhone || null,
+      medicalConditions || null, allergies || null, true]
   );
 
   const userId = result.insertId;

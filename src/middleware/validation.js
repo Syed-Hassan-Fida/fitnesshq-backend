@@ -59,7 +59,7 @@ const schemas = {
     medicalConditions: Joi.string().optional(),
     allergies: Joi.string().optional(),
     role: Joi.string().valid(
-      'org_admin', 'manager', 'trainer', 'front_desk', 
+      'org_admin', 'manager', 'trainer', 'front_desk',
       'accountant', 'member', 'premium_member', 'trial_member'
     ).default('member')
   }),
@@ -98,6 +98,16 @@ const schemas = {
     adminPassword: Joi.string().min(6).required(),
     adminFirstName: Joi.string().min(2).required(),
     adminLastName: Joi.string().min(2).required()
+  }),
+
+  registerTenant: Joi.object({
+    name: Joi.string().min(2).max(255).required(),
+    subdomain: Joi.string().min(2).max(100).required(),
+    adminEmail: Joi.string().email().required(),
+    adminPassword: Joi.string().min(6).required(),
+    adminFirstName: Joi.string().min(2).required(),
+    adminLastName: Joi.string().min(2).required(),
+    phone: Joi.string().optional()
   }),
 
   updateTenant: Joi.object({
@@ -211,6 +221,11 @@ const schemas = {
     sortBy: Joi.string().optional(),
     sortOrder: Joi.string().valid('asc', 'desc').default('desc'),
     search: Joi.string().optional().allow('')
+  }),
+
+  sendMessage: Joi.object({
+    recipientId: Joi.number().integer().required(),
+    content: Joi.string().min(1).max(5000).required()
   })
 };
 
@@ -218,7 +233,7 @@ const schemas = {
 const validate = (schemaName) => {
   return (req, res, next) => {
     const schema = schemas[schemaName];
-    
+
     if (!schema) {
       return res.status(500).json({
         success: false,
@@ -253,7 +268,7 @@ const validate = (schemaName) => {
 // Query Validation Middleware
 const validateQuery = (req, res, next) => {
   const schema = schemas.pagination;
-  
+
   const { error, value } = schema.validate(req.query, {
     abortEarly: false
   });
@@ -278,7 +293,7 @@ const validateQuery = (req, res, next) => {
 // Param Validation Middleware
 const validateParams = (req, res, next) => {
   const { id } = req.params;
-  
+
   if (!id || isNaN(parseInt(id))) {
     return res.status(400).json({
       success: false,

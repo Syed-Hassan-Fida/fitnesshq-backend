@@ -12,10 +12,15 @@ require('dotenv').config();
 const { testConnection } = require('./config/database');
 const { errorHandler, notFound } = require('./middleware/errorHandler');
 
-// Import routes
+const http = require('http');
+const { Server } = require('socket.io');
 const authRoutes = require('./routes/auth');
 const tenantRoutes = require('./routes/tenants');
 const userRoutes = require('./routes/users');
+const publicRoutes = require('./routes/public');
+const classRoutes = require('./routes/classes');
+const bookingRoutes = require('./routes/bookings');
+const chatRoutes = require('./routes/chat');
 
 // Initialize Express app
 const app = express();
@@ -91,6 +96,10 @@ app.get('/health', (req, res) => {
 app.use('/api/auth', authLimiter, authRoutes);
 app.use('/api/tenants', tenantRoutes);
 app.use('/api/users', userRoutes);
+app.use('/api/public', publicRoutes);
+app.use('/api/classes', classRoutes);
+app.use('/api/bookings', bookingRoutes);
+app.use('/api/chat', chatRoutes);
 
 // Root endpoint
 app.get('/', (req, res) => {
@@ -108,14 +117,42 @@ app.use(notFound);
 // Global error handler
 app.use(errorHandler);
 
+// Socket.io Setup
+const httpServer = http.createServer(app);
+const io = new Server(httpServer, {
+  cors: {
+    origin: process.env.CORS_ORIGIN || 'http://localhost:5173',
+    methods: ['GET', 'POST'],
+    credentials: true
+  }
+});
+
+io.on('connection', (socket) => {
+  console.log('User connected:', socket.id);
+
+  socket.on('join_room', (room) => {
+    socket.join(room);
+    console.log(`User ${socket.id} joined room: ${room}`);
+  });
+
+  socket.on('send_message', (data) => {
+    // data: { room, senderId, recipientId, content, tenantId }
+    io.to(data.room).emit('receive_message', data);
+  });
+
+  socket.on('disconnect', () => {
+    console.log('User disconnected:', socket.id);
+  });
+});
+
 // Start server
 const startServer = async () => {
   try {
     // Test database connection
     await testConnection();
-    
+
     // Start listening
-    app.listen(PORT, () => {
+    httpServer.listen(PORT, () => {
       console.log(`
 ╔══════════════════════════════════════════════════════════════╗
 ║                                                              ║
